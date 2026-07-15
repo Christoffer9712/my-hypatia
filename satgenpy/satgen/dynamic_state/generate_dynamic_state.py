@@ -25,10 +25,7 @@ from astropy import units as u
 import math
 import networkx as nx
 import numpy as np
-from .algorithm_free_one_only_gs_relays import algorithm_free_one_only_gs_relays
 from .algorithm_free_one_only_over_isls import algorithm_free_one_only_over_isls
-from .algorithm_paired_many_only_over_isls import algorithm_paired_many_only_over_isls
-from .algorithm_free_gs_one_sat_many_only_over_isls import algorithm_free_gs_one_sat_many_only_over_isls
 
 
 def generate_dynamic_state(
@@ -76,6 +73,37 @@ def generate_dynamic_state(
             enable_verbose_logs
         )
 
+def select_new_gsl_links(satellites_in_range, connected_sats, max_gsl, delta):
+    #connected_sats = [s for s in connected_sats if s in satellites_in_range] # not needed since I already check if it's in range
+    satellites_in_range.sort(key=lambda x: x[0])
+    if len(connected_sats) == 0: # no links were established before
+        if len(satellites_in_range) > max_gsl:
+            return(satellites_in_range[:max_gsl])
+        else: 
+            return satellites_in_range
+
+    if len(connected_sats) < max_gsl:
+        for sat in satellites_in_range:
+            if sat in connected_sats:
+                continue
+            else:
+                connected_sats.append(sat) # add new connections to fill up to max_gsl
+                if len(connected_sats) == max_gsl:
+                    break
+    
+    connected_sats.sort(key=lambda x: x[0])
+    if len(connected_sats) < max_gsl:
+        return connected_sats
+    
+    for sat in satellites_in_range:
+        if sat not in connected_sats:
+            if sat[0]/connected_sats[-1][0] < delta: 
+                connected_sats[-1] = sat
+                connected_sats.sort(key=lambda x: x[0])
+            else:
+                return connected_sats
+    
+    return connected_sats 
 
 def generate_dynamic_state_at(
         output_dynamic_state_dir,
@@ -89,7 +117,8 @@ def generate_dynamic_state_at(
         max_isl_length_m,
         dynamic_state_algorithm,
         prev_output,
-        enable_verbose_logs
+        enable_verbose_logs,
+        max_gsl = 3, # Christoffer: Max nbr of sat links per ground station 
 ):
     if enable_verbose_logs:
         print("FORWARDING STATE AT T = " + (str(time_since_epoch_ns))
@@ -109,14 +138,11 @@ def generate_dynamic_state_at(
 
     # Graphs
     sat_net_graph_only_satellites_with_isls = nx.Graph()
-    sat_net_graph_all_with_only_gsls = nx.Graph()
+    #sat_net_graph_all_with_only_gsls = nx.Graph()
 
     # Information
     for i in range(len(satellites)):
         sat_net_graph_only_satellites_with_isls.add_node(i)
-        sat_net_graph_all_with_only_gsls.add_node(i)
-    for i in range(len(satellites) + len(ground_stations)):
-        sat_net_graph_all_with_only_gsls.add_node(i)
     if enable_verbose_logs:
         print("  > Satellites............. " + str(len(satellites)))
         print("  > Ground stations........ " + str(len(ground_stations)))
@@ -187,11 +213,18 @@ def generate_dynamic_state_at(
     if enable_verbose_logs:
         print("\nGSL IN-RANGE INFORMATION")
 
-    # What satellites can a ground station see
-    ground_station_satellites_in_range = []
-    for ground_station in ground_stations:
+    # What satellites can a ground station communicate with
+    ground_station_satellites_connections = []
+
+    if prev_output:
+        prev_ground_station_satellites_connections = prev_output['prev_gsl']
+    else:
+        prev_ground_station_satellites_connections = []
+
+    for idx, ground_station in enumerate(ground_stations):
         # Find satellites in range
         satellites_in_range = []
+        connected_satellites_in_range = []
         for sid in range(len(satellites)):
             distance_m = distance_m_ground_station_to_satellite(
                 ground_station,
@@ -201,14 +234,20 @@ def generate_dynamic_state_at(
             )
             if distance_m <= max_gsl_length_m:
                 satellites_in_range.append((distance_m, sid))
-                sat_net_graph_all_with_only_gsls.add_edge(
-                    sid, len(satellites) + ground_station["gid"], weight=distance_m
-                )
+            #    sat_net_graph_all_with_only_gsls.add_edge(
+            #        sid, len(satellites) + ground_station["gid"], weight=distance_m
+            #    )
+        if prev_ground_station_satellites_connections:
+            connected_satellites_in_range = [sat for sat in satellites_in_range if sat[1] in [x[1] for x in prev_ground_station_satellites_connections[idx]]]
+        else:
+            connected_satellites_in_range = []
+        
+        updated_connected_sats = select_new_gsl_links(satellites_in_range, connected_satellites_in_range, max_gsl, delta=0.8)
 
-        ground_station_satellites_in_range.append(satellites_in_range)
+        ground_station_satellites_connections.append(updated_connected_sats)
 
     # Print how many are in range
-    ground_station_num_in_range = list(map(lambda x: len(x), ground_station_satellites_in_range))
+    ground_station_num_in_range = list(map(lambda x: len(x), ground_station_satellites_connections))
     if enable_verbose_logs:
         print("  > Min. satellites in range... " + str(np.min(ground_station_num_in_range)))
         print("  > Max. satellites in range... " + str(np.max(ground_station_num_in_range)))
@@ -223,65 +262,21 @@ def generate_dynamic_state_at(
     #
     if dynamic_state_algorithm == "algorithm_free_one_only_over_isls":
 
-        return algorithm_free_one_only_over_isls(
+        ret_dict = algorithm_free_one_only_over_isls(
             output_dynamic_state_dir,
             time_since_epoch_ns,
             satellites,
             ground_stations,
             sat_net_graph_only_satellites_with_isls,
-            ground_station_satellites_in_range,
+            ground_station_satellites_connections,
             num_isls_per_sat,
             sat_neighbor_to_if,
             list_gsl_interfaces_info,
             prev_output,
             enable_verbose_logs
         )
-
-    elif dynamic_state_algorithm == "algorithm_free_gs_one_sat_many_only_over_isls":
-
-        return algorithm_free_gs_one_sat_many_only_over_isls(
-            output_dynamic_state_dir,
-            time_since_epoch_ns,
-            satellites,
-            ground_stations,
-            sat_net_graph_only_satellites_with_isls,
-            ground_station_satellites_in_range,
-            num_isls_per_sat,
-            sat_neighbor_to_if,
-            list_gsl_interfaces_info,
-            prev_output,
-            enable_verbose_logs
-        )
-
-    elif dynamic_state_algorithm == "algorithm_free_one_only_gs_relays":
-
-        return algorithm_free_one_only_gs_relays(
-            output_dynamic_state_dir,
-            time_since_epoch_ns,
-            satellites,
-            ground_stations,
-            sat_net_graph_all_with_only_gsls,
-            num_isls_per_sat,
-            list_gsl_interfaces_info,
-            prev_output,
-            enable_verbose_logs
-        )
-
-    elif dynamic_state_algorithm == "algorithm_paired_many_only_over_isls":
-
-        return algorithm_paired_many_only_over_isls(
-            output_dynamic_state_dir,
-            time_since_epoch_ns,
-            satellites,
-            ground_stations,
-            sat_net_graph_only_satellites_with_isls,
-            ground_station_satellites_in_range,
-            num_isls_per_sat,
-            sat_neighbor_to_if,
-            list_gsl_interfaces_info,
-            prev_output,
-            enable_verbose_logs
-        )
+        ret_dict['prev_gsl'] = dict(enumerate(ground_station_satellites_connections))
+        return(ret_dict)
 
     else:
         raise ValueError("Unknown dynamic state algorithm: " + str(dynamic_state_algorithm))

@@ -76,7 +76,7 @@ main_helper = MainHelper(
     INCLINATION_DEGREE,
 )
 
-
+#python 5 100 isls_plus_grid ground_stations_paris_moscow_grid algorithm_free_one_only_over_isls 4
 def main():
     args = sys.argv[1:]
     if len(args) != 6:

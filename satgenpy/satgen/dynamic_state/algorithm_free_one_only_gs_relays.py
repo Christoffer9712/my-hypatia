@@ -20,6 +20,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+'''CHRISTOFFER. Don't expect this to run. I have ISL links
 from .fstate_calculation import *
 
 
@@ -126,3 +127,4 @@ def algorithm_free_one_only_gs_relays(
     return {
         "fstate": fstate
     }
+'''

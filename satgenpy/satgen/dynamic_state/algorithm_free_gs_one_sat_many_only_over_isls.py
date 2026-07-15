@@ -20,6 +20,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+''' CHRISTOFFER. Don't assume this to run. Each satellite has a single ground link
 from .fstate_calculation import *
 
 
@@ -151,3 +152,4 @@ def algorithm_free_gs_one_sat_many_only_over_isls(
     return {
         "fstate": fstate
     }
+'''

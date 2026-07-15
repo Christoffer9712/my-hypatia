@@ -20,6 +20,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+'''Christoffer. Don't plan to use this one
 from .fstate_calculation import *
 
 
@@ -211,3 +212,4 @@ def algorithm_paired_many_only_over_isls(
         "fstate": fstate,
         "gsl_if_bandwidth_state": gsl_if_bandwidth_state
     }
+'''

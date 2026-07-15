@@ -23,7 +23,7 @@
 from .fstate_calculation import *
 
 
-def algorithm_free_one_only_over_isls(
+def algorithm_free_one_only_over_isls( 
         output_dynamic_state_dir,
         time_since_epoch_ns,
         satellites,
@@ -35,7 +35,7 @@ def algorithm_free_one_only_over_isls(
         list_gsl_interfaces_info,
         prev_output,
         enable_verbose_logs
-):
+) -> dict[str, dict]:
     """
     FREE-ONE ONLY OVER INTER-SATELLITE LINKS ALGORITHM
 
