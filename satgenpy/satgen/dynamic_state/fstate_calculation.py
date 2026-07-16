@@ -25,13 +25,6 @@ def calculate_fstate_shortest_path_without_gs_relaying(
     
     output_filename = output_dynamic_state_dir + "/CHRISTOFFER.txt"
     output_filename_g = output_dynamic_state_dir + "/CHRISTOFFER_ground.txt"
-    with open(output_filename, "a") as f_out:
-        dist_10_100 = math.floor(dist_sat_net_without_gs[10, 100])
-        dist_333_130 = math.floor(dist_sat_net_without_gs[333, 130])
-        dist_993_20 = math.floor(dist_sat_net_without_gs[993, 20])
-
-        f_out.write(f'dist_10_100 = {dist_10_100};      dist_333_130 = {dist_333_130};      dist_993_20 = {dist_993_20};')
-        f_out.write('\n')
 
     # Forwarding state
     fstate = {}
@@ -149,19 +142,26 @@ def calculate_fstate_shortest_path_without_gs_relaying(
                             num_isls_per_sat[src_sat_id] + gid_to_sat_gsl_if_idx[src_gid]
                         )
 
-                    if src_gid == 1 and dst_gid == 45:
-                        with open(output_filename_g, "a") as f_out_2:
-                            dist_ground_1_45 = possibilities[0][0]
+                        if src_gid == 1 and dst_gid == 45:
+                            with open(output_filename_g, "a") as f_out_2:
+                                dist_ground_1_45 = possibilities[0][0]
 
-                            f_out_2.write(f'dist_ground_1_45 = {dist_ground_1_45};    ')
-                            f_out_2.write('\n')
-                            
-                    if src_gid == 32 and dst_gid == 65:
-                        with open(output_filename_g, "a") as f_out_2:
-                            dist_ground_1_45 = possibilities[0][0]
+                                f_out_2.write(f'dist_ground_1_45 = {dist_ground_1_45};    ')
+                                f_out_2.write('\n')
+                                
+                        if src_gid == 32 and dst_gid == 65:
+                            with open(output_filename_g, "a") as f_out_2:
+                                dist_ground_1_45 = possibilities[0][0]
 
-                            f_out_2.write(f'dist_ground_32_65 = {dist_ground_1_45};    ')   
-                            f_out_2.write('\n')
+                                f_out_2.write(f'dist_ground_32_65 = {dist_ground_1_45};    ')   
+                                f_out_2.write('\n')
+
+                        if src_gid == 23 and dst_gid == 99:
+                            with open(output_filename_g, "a") as f_out_2:
+                                dist_ground_23_99 = possibilities[0][0]
+
+                                f_out_2.write(f'dist_ground_23_99 = {dist_ground_23_99};    ')   
+                                f_out_2.write('\n')
 
 
                     # Update forwarding state

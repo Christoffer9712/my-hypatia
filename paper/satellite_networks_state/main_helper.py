@@ -42,6 +42,7 @@ class MainHelper:
             NUM_ORBS,
             NUM_SATS_PER_ORB,
             INCLINATION_DEGREE,
+            MAX_GSL
     ):
         self.BASE_NAME = BASE_NAME
         self.NICE_NAME = NICE_NAME
@@ -55,6 +56,7 @@ class MainHelper:
         self.NUM_ORBS = NUM_ORBS
         self.NUM_SATS_PER_ORB = NUM_SATS_PER_ORB
         self.INCLINATION_DEGREE = INCLINATION_DEGREE
+        self.MAX_GSL = MAX_GSL
 
     def calculate(
             self,
@@ -163,6 +165,7 @@ class MainHelper:
             duration_s,
             self.MAX_GSL_LENGTH_M,
             self.MAX_ISL_LENGTH_M,
+            self.MAX_GSL,
             dynamic_state_algorithm,
             True
         )

@@ -26,7 +26,7 @@ import math
 import networkx as nx
 import numpy as np
 from .algorithm_free_one_only_over_isls import algorithm_free_one_only_over_isls
-
+from satgen.visualisation import plot_constellation
 
 def generate_dynamic_state(
         output_dynamic_state_dir,
@@ -40,6 +40,7 @@ def generate_dynamic_state(
         list_gsl_interfaces_info,
         max_gsl_length_m,
         max_isl_length_m,
+        max_gsl,
         dynamic_state_algorithm,  # Options:
                                   # "algorithm_free_one_only_gs_relays"
                                   # "algorithm_free_one_only_over_isls"
@@ -70,7 +71,8 @@ def generate_dynamic_state(
             max_isl_length_m,
             dynamic_state_algorithm,
             prev_output,
-            enable_verbose_logs
+            enable_verbose_logs,
+            max_gsl
         )
 
 def select_new_gsl_links(satellites_in_range, connected_sats, max_gsl, delta):
@@ -118,7 +120,7 @@ def generate_dynamic_state_at(
         dynamic_state_algorithm,
         prev_output,
         enable_verbose_logs,
-        max_gsl = 3, # Christoffer: Max nbr of sat links per ground station 
+        max_gsl, # Christoffer: Max nbr of sat links per ground station 
 ):
     if enable_verbose_logs:
         print("FORWARDING STATE AT T = " + (str(time_since_epoch_ns))
@@ -158,6 +160,7 @@ def generate_dynamic_state_at(
     total_num_isls = 0
     num_isls_per_sat = [0] * len(satellites)
     sat_neighbor_to_if = {}
+    
     for (a, b) in list_isls:
 
         # ISLs are not permitted to exceed their maximum distance
@@ -251,6 +254,12 @@ def generate_dynamic_state_at(
     if enable_verbose_logs:
         print("  > Min. satellites in range... " + str(np.min(ground_station_num_in_range)))
         print("  > Max. satellites in range... " + str(np.max(ground_station_num_in_range)))
+
+
+    plot_constellation(satellites, ground_stations, str(epoch), str(time),
+                       num_sats_per_orb=None, isls=list_isls, 
+                       gsls = ground_station_satellites_connections,
+                       out_path=output_dynamic_state_dir+'/constellaton_vis')
 
     #################################
 
